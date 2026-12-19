@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>秀姑巒阿美語單字小勇士：部落冒險大挑戰</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts: Noto Sans TC 與 Fredoka (適合兒童閱讀且清晰) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', '"Fredoka"', 'sans-serif'],
+                    },
+                    colors: {
+                        amis: {
+                            red: '#b91c1c',     // 阿美族傳統服飾紅
+                            gold: '#d97706',    // 太陽與小米黃
+                            forest: '#15803d',  // 海岸山脈綠
+                            river: '#0369a1',   // 秀姑巒溪藍
+                            sand: '#fef3c7',    // 溫暖米底色
+                            correct: '#2e7d32', // 規範指定正確綠
+                            wrong: '#c62828',   // 規範指定錯誤紅
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 嚴格無障礙與兒童操作規範 */
+        body {
+            font-size: 16px; /* 確保內文 >= 16px */
+            background-color: #fffbeb;
+            background-image: radial-gradient(#fde68a 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #1f2937;
+            user-select: text; /* 保留族語為可選取的 HTML 文字 */
+        }
+
+        /* 所有可點擊按鈕與互動卡片最小尺寸規範 */
+        .a11y-btn {
+            min-width: 44px;
+            min-height: 44px;
+            padding: 12px 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .a11y-btn:active {
+            transform: scale(0.97);
+        }
+        .a11y-btn:focus-visible {
+            outline: 3px solid #0369a1;
+            outline-offset: 2px;
+        }
+
+        /* 對錯反饋規範樣式 (非僅靠顏色) */
+        .feedback-correct {
+            border: 3px solid #2e7d32 !important;
+            background-color: #ecfdf5 !important;
+            color: #1b5e20 !important;
+        }
+        .feedback-wrong {
+            border: 3px solid #c62828 !important;
+            background-color: #fef2f2 !important;
+            color: #7f1d1d !important;
+        }
+
+        /* 部落菱形紋飾邊框 */
+        .tribal-border {
+            height: 10px;
+            width: 100%;
+            background-image: 
+                linear-gradient(135deg, #b91c1c 25%, transparent 25%), 
+                linear-gradient(225deg, #b91c1c 25%, transparent 25%), 
+                linear-gradient(45deg, #15803d 25%, transparent 25%), 
+                linear-gradient(315deg, #0369a1 25%, #f59e0b 25%);
+            background-position: 10px 0, 10px 0, 0 0, 0 0;
+            background-size: 20px 20px;
+            background-repeat: repeat-x;
+        }
+
+        /* 拖曳卡片樣式 */
+        .drag-card {
+            min-width: 44px;
+            min-height: 44px;
+            padding: 12px 16px;
+            cursor: grab;
+            touch-action: manipulation;
+        }
+        .drag-card:active {
+            cursor: grabbing;
+        }
+        .drop-zone-active {
+            border-color: #0369a1 !important;
+            background-color: #e0f2fe !important;
+            transform: scale(1.02);
+        }
+
+        /* 抽屜動畫 */
+        .drawer-panel {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .drawer-open {
+            transform: translateX(0);
+        }
+        .drawer-closed {
+            transform: translateX(100%);
+        }
+
+        /* 證書列印樣式 */
+        @media print {
+            body * { visibility: hidden; }
+            #certificate-card, #certificate-card * { visibility: visible; }
+            #certificate-card {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部部落紋飾 -->
+    <div class="tribal-border sticky top-0 z-50"></div>
+
+    <!-- 頂部固定導覽與進度列 -->
+    <header class="sticky top-[10px] z-40 bg-white/95 backdrop-blur shadow-md border-b-2 border-amber-200">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- 標題與 Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-red-600 to-amber-500 flex items-center justify-center text-white text-2xl shadow">
+                        ☀️
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-black text-red-800 leading-tight">
+                            秀姑巒阿美語單字小勇士
+                        </h1>
+                        <p class="text-xs sm:text-sm font-medium text-amber-800">部落冒險大挑戰 (Siwkolan 'Amis)</p>
+                    </div>
+                </div>
+
+                <!-- 右側功能按鈕群 -->
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleDrawer(true)" 
+                        class="a11y-btn rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-base shadow-sm gap-2"
+                        aria-label="開啟族語複習抽屜">
+                        <span>📖</span>
+                        <span class="hidden sm:inline">族語複習抽屜</span>
+                        <span class="sm:hidden">複習</span>
+                    </button>
+                    <button type="button" onclick="openResetModal()" 
+                        class="a11y-btn rounded-xl bg-gray-100 hover:bg-red-50 text-gray-700 hover:text-red-700 border border-gray-300 font-bold text-sm"
+                        aria-label="重置或清除學習進度">
+                        <span>🔄 重置</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 進度條與 5 枚成就徽章 -->
+            <div class="mt-3 pt-2 border-t border-amber-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex-1">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-sm font-bold text-gray-700">冒險總進度</span>
+                        <span id="progress-text" class="text-sm font-black text-green-700">20% (1/5 關)</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-amber-100 rounded-full overflow-hidden border border-amber-300" role="progressbar" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100" id="progress-bar-container">
+                        <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-green-600 via-amber-500 to-red-600 transition-all duration-500" style="width: 20%;"></div>
+                    </div>
+                </div>
+
+                <!-- 5 枚成就徽章展示 -->
+                <div class="flex items-center gap-1.5 sm:gap-2 justify-center" aria-label="成就徽章">
+                    <div id="badge-1" class="w-9 h-9 rounded-full flex items-center justify-center border-2 border-gray-300 bg-gray-100 text-gray-400 text-lg transition-all" title="關卡1徽章：眼明手快">
+                        👁️
+                    </div>
+                    <div id="badge-2" class="w-9 h-9 rounded-full flex items-center justify-center border-2 border-gray-300 bg-gray-100 text-gray-400 text-lg transition-all" title="關卡2徽章：分類達人">
+                        🧺
+                    </div>
+                    <div id="badge-3" class="w-9 h-9 rounded-full flex items-center justify-center border-2 border-gray-300 bg-gray-100 text-gray-400 text-lg transition-all" title="關卡3徽章：拼字勇士">
+                        🔤
+                    </div>
+                    <div id="badge-4" class="w-9 h-9 rounded-full flex items-center justify-center border-2 border-gray-300 bg-gray-100 text-gray-400 text-lg transition-all" title="關卡4徽章：部落智者">
+                        🍚
+                    </div>
+                    <div id="badge-5" class="w-9 h-9 rounded-full flex items-center justify-center border-2 border-gray-300 bg-gray-100 text-gray-400 text-lg transition-all" title="關卡5徽章：慶典小勇士">
+                        🏆
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+        
+        <!-- 關卡選擇導覽列 -->
+        <nav class="mb-6" aria-label="關卡選擇">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="stage-nav">
+                <!-- 由 JS 動態渲染 -->
+            </div>
+        </nav>
+
+        <!-- 關卡內容容器 -->
+        <section id="stage-container" class="bg-white rounded-3xl shadow-xl border-2 border-amber-200 p-5 sm:p-8 min-h-[420px]">
+            <!-- 由 JS 動態渲染各關卡內容 -->
+        </section>
+
+        <!-- 頁尾資料來源與無個資聲明 -->
+        <footer class="mt-8 text-center text-sm text-gray-600 space-y-1 pb-6">
+            <p class="font-medium">詞彙與拼寫依據：《2022學習詞表-02秀姑巒阿美語》與《秀姑巒阿美語_學習詞表語音_對照表.csv》</p>
+            <p class="text-xs text-gray-500">🛡️ 隱私保護聲明：本網站不採集任何學生姓名、帳號、照片等個人資料，學習進度僅儲存於您的裝置瀏覽器中。</p>
+        </footer>
+    </main>
+
+    <!-- 右側滑出式：族語複習抽屜 (Review Drawer) -->
+    <div id="drawer-backdrop" class="fixed inset-0 bg-black/40 z-50 hidden opacity-0 transition-opacity" onclick="toggleDrawer(false)"></div>
+    <aside id="review-drawer" class="drawer-panel drawer-closed fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl flex flex-col border-l-4 border-sky-700" aria-label="族語複習抽屜" role="dialog" aria-modal="true">
+        <div class="p-4 bg-sky-700 text-white flex items-center justify-between">
+            <div>
+                <h2 class="text-xl font-black flex items-center gap-2">📖 族語單字複習卡</h2>
+                <p class="text-sm text-sky-100">點擊「🔊 聽發音」跟著念喔！</p>
+            </div>
+            <button type="button" onclick="toggleDrawer(false)" class="a11y-btn rounded-xl bg-sky-800 hover:bg-sky-900 text-white font-bold text-xl" aria-label="關閉複習抽屜">
+                ✖
+            </button>
+        </div>
+        <div class="p-4 overflow-y-auto flex-1 space-y-5" id="drawer-vocab-list">
+            <!-- 由 JS 動態生成 20 個單字 -->
+        </div>
+    </aside>
+
+    <!-- 二次確認 Modal：重置/清除進度 -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+        <div class="bg-white rounded-3xl shadow-2xl border-4 border-red-600 max-w-md w-full p-6 space-y-4">
+            <div class="text-center">
+                <div class="text-5xl mb-2">⚠️</div>
+                <h2 id="reset-modal-title" class="text-2xl font-black text-red-800">確定要重置進度嗎？</h2>
+                <p class="mt-2 text-base text-gray-700">
+                    清除後，所有已解鎖的關卡與獲得的 <strong>5 枚成就徽章</strong>都會被重設，並回到第 1 關重新冒險。
+                </p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                <button type="button" onclick="closeResetModal()" class="a11y-btn flex-1 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-base">
+                    取消，繼續冒險
+                </button>
+                <button type="button" onclick="confirmResetProgress()" class="a11y-btn flex-1 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-base shadow">
+                    確定清除進度
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. 嚴格詞表資料：《2022學習詞表-02秀姑巒阿美語》
+        // ============================================================
+        const VOCAB_CATEGORIES = [
+            {
+                title: "數字 (O sasimay)",
+                color: "amber",
+                words: [
+                    { amis: "cecay", zh: "一", emoji: "1️⃣" },
+                    { amis: "tosa^", zh: "二", emoji: "2️⃣" },
+                    { amis: "tolo^", zh: "三", emoji: "3️⃣" },
+                    { amis: "sepat", zh: "四", emoji: "4️⃣" },
+                    { amis: "lima^", zh: "五", emoji: "5️⃣" }
+                ]
+            },
+            {
+                title: "親屬 / 身分 (O laloma'an / tao)",
+                color: "rose",
+                words: [
+                    { amis: "mama^", zh: "爸爸", emoji: "👨" },
+                    { amis: "ina^", zh: "媽媽", emoji: "👩" },
+                    { amis: "akong", zh: "祖父", emoji: "👴" },
+                    { amis: "ama:", zh: "祖母", emoji: "👵" },
+                    { amis: "singsi^", zh: "老師", emoji: "🧑‍🏫" },
+                    { amis: "sito^", zh: "學生", emoji: "🎒" }
+                ]
+            },
+            {
+                title: "身體 / 動物 (O tireng / 'a'adopen)",
+                color: "emerald",
+                words: [
+                    { amis: "mata^", zh: "眼睛", emoji: "👀" },
+                    { amis: "kamay", zh: "手", emoji: "✋" },
+                    { amis: "waco^", zh: "狗", emoji: "🐕" },
+                    { amis: "fafoy", zh: "豬", emoji: "🐖" },
+                    { amis: "foting", zh: "魚", emoji: "🐟" }
+                ]
+            },
+            {
+                title: "物品 / 食物 (O dafong / kakaenen)",
+                color: "sky",
+                words: [
+                    { amis: "codad", zh: "書", emoji: "📖" },
+                    { amis: "sapad", zh: "桌子", emoji: "🪑" },
+                    { amis: "hemay", zh: "飯", emoji: "🍚" },
+                    { amis: "nanom", zh: "水", emoji: "💧" }
+                ]
+            }
+        ];
+
+        // 聲音播放輔助 (使用瀏覽器內建 Web Speech API 朗讀提示 + 簡單音效回饋)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(type) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.45);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.45);
+                } else {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(180, audioCtx.currentTime + 0.15);
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.35);
+                }
+            } catch (e) {}
+        }
+
+        function speakAmis(text) {
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    // 移除標記符號 ^ 與 : 以讓 TTS 發音較自然
+                    const cleanText = text.replace(/\^/g, '').replace(/:/g, '');
+                    const utter = new SpeechSynthesisUtterance(cleanText);
+                    utter.rate = 0.8;
+                    utter.pitch = 1.0;
+                    window.speechSynthesis.speak(utter);
+                }
+            } catch (e) {}
+        }
+
+        // ============================================================
+        // 2. 狀態管理與 localStorage (key: "amis_pangcah_game_v1")
+        // ============================================================
+        const STORAGE_KEY = "amis_pangcah_game_v1";
+
+        const DEFAULT_STATE = {
+            currentStage: 1,
+            unlockedStage: 1, // 1..5
+            badges: [false, false, false, false, false], // 對應 5 關徽章
+            stage1Solved: [false, false, false],
+            stage2Done: false,
+            stage3Done: false,
+            stage4Done: false,
+            stage5Done: false
+        };
+
+        let gameState = loadState();
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+                const parsed = JSON.parse(raw);
+                return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+            } catch (e) {
+                return JSON.parse(JSON.stringify(DEFAULT_STATE));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+            } catch (e) {}
+        }
+
+        function completeStage(stageNum) {
+            gameState.badges[stageNum - 1] = true;
+            if (stageNum < 5 && gameState.unlockedStage < stageNum + 1) {
+                gameState.unlockedStage = stageNum + 1;
+            }
+            saveState();
+            updateHeaderUI();
+            renderStageNav();
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetProgress() {
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            gameState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            // 重置各關卡暫存互動狀態
+            s2Placements = {};
+            s2SelectedCard = null;
+            s3Index = 0;
+            s3Picked = [];
+            closeResetModal();
+            updateHeaderUI();
+            renderStageNav();
+            renderStage(1);
+        }
+
+        // ============================================================
+        // 3. 共用 UI 元件：兩層提示展開器 & 對錯反饋框
+        // ============================================================
+        function renderHintBox(idPrefix, hint1, hint2) {
+            return `
+                <div class="mt-4 space-y-2">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="toggleHint('${idPrefix}-h1')" class="a11y-btn rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 font-bold text-sm">
+                            💡 第一層提示
+                        </button>
+                        <button type="button" onclick="toggleHint('${idPrefix}-h2')" class="a11y-btn rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-900 border border-orange-400 font-bold text-sm">
+                            🔍 第二層提示
+                        </button>
+                    </div>
+                    <div id="${idPrefix}-h1" class="hidden p-3 rounded-xl bg-amber-50 border-l-4 border-amber-500 text-amber-900 text-base">
+                        <strong>第一層提示：</strong>${hint1}
+                    </div>
+                    <div id="${idPrefix}-h2" class="hidden p-3 rounded-xl bg-orange-50 border-l-4 border-orange-500 text-orange-900 text-base">
+                        <strong>第二層提示：</strong>${hint2}
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleHint(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        // 嚴格對錯反饋：綠框+#2e7d32+✔+「回答正確」 / 紅框+#c62828+✖+「再試一次」
+        function showFeedback(elId, isCorrect, detailText = "") {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            el.classList.remove('hidden', 'feedback-correct', 'feedback-wrong');
+            if (isCorrect) {
+                el.classList.add('feedback-correct');
+                el.innerHTML = `<span class="text-xl font-black">✔ 回答正確！</span> ${detailText ? `<span class="ml-1">${detailText}</span>` : ''}`;
+                playTone('correct');
+            } else {
+                el.classList.add('feedback-wrong');
+                el.innerHTML = `<span class="text-xl font-black">✖ 再試一次</span> ${detailText ? `<span class="ml-1">${detailText}</span>` : ''}`;
+                playTone('wrong');
+            }
+        }
+
+        // ============================================================
+        // 4. 頂部進度條、徽章與導覽列渲染
+        // ============================================================
+        function updateHeaderUI() {
+            const badgeCount = gameState.badges.filter(Boolean).length;
+            // 依題目要求：進度條顯示 20% -> 100%
+            const pct = Math.max(20, gameState.unlockedStage * 20);
+            const displayPct = badgeCount === 5 ? 100 : pct;
+
+            const fill = document.getElementById('progress-bar-fill');
+            const text = document.getElementById('progress-text');
+            const container = document.getElementById('progress-bar-container');
+            fill.style.width = `${displayPct}%`;
+            container.setAttribute('aria-valuenow', displayPct);
+            text.textContent = `${displayPct}% (已獲 ${badgeCount}/5 徽章)`;
+
+            for (let i = 1; i <= 5; i++) {
+                const b = document.getElementById(`badge-${i}`);
+                if (gameState.badges[i - 1]) {
+                    b.className = "w-10 h-10 rounded-full flex items-center justify-center border-2 border-amber-600 bg-amber-300 text-amber-950 text-xl shadow-md scale-110 transition-all";
+                } else {
+                    b.className = "w-9 h-9 rounded-full flex items-center justify-center border-2 border-gray-300 bg-gray-100 text-gray-400 text-lg opacity-50 transition-all";
+                }
+            }
+        }
+
+        const STAGE_META = [
+            { id: 1, label: "關卡 1", sub: "情境辨識", icon: "👁️" },
+            { id: 2, label: "關卡 2", sub: "概念分類", icon: "🧺" },
+            { id: 3, label: "關卡 3", sub: "拼字重組", icon: "🔤" },
+            { id: 4, label: "關卡 4", sub: "判讀應用", icon: "🍚" },
+            { id: 5, label: "關卡 5", sub: "綜合慶典", icon: "🏆" }
+        ];
+
+        function renderStageNav() {
+            const nav = document.getElementById('stage-nav');
+            nav.innerHTML = STAGE_META.map(s => {
+                const unlocked = s.id <= gameState.unlockedStage;
+                const active = s.id === gameState.currentStage;
+                const done = gameState.badges[s.id - 1];
+                let btnClass = "a11y-btn flex-col rounded-2xl border-2 text-center w-full ";
+                if (active) {
+                    btnClass += "bg-red-700 text-white border-red-900 shadow-lg";
+                } else if (done) {
+                    btnClass += "bg-green-50 text-green-900 border-green-600 hover:bg-green-100";
+                } else if (unlocked) {
+                    btnClass += "bg-white text-gray-800 border-amber-400 hover:bg-amber-50";
+                } else {
+                    btnClass += "bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed";
+                }
+                return `
+                    <button type="button" 
+                        ${unlocked ? `onclick="renderStage(${s.id})"` : 'disabled'}
+                        class="${btnClass}">
+                        <span class="text-xl leading-none">${unlocked ? s.icon : '🔒'} ${done ? '<span class="text-sm">✔</span>' : ''}</span>
+                        <span class="font-black text-sm mt-1">${s.label}</span>
+                        <span class="text-xs opacity-90">${s.sub}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // 5. 關卡 1：情境辨識 (熱點單選題，3 題全對通關)
+        // ============================================================
+        const S1_QUESTIONS = [
+            {
+                id: 0,
+                sceneTitle: "場景一：清晨的秀姑巒溪畔",
+                sceneDesc: "太陽升起了！你看到一位長輩正在河邊準備捕魚。",
+                emoji: "🐟",
+                question: "請問河裡游動的「魚」，阿美語怎麼說？",
+                options: ["foting", "waco^", "fafoy"],
+                correct: "foting",
+                hint1: "這是一種在水裡游、部落慶典常吃的食物。",
+                hint2: "拼寫開頭是 f，結尾是 ing（foting）。"
+            },
+            {
+                id: 1,
+                sceneTitle: "場景二：部落教室裡",
+                sceneDesc: "上課鐘響了，桌子上放著今天要閱讀的課本。",
+                emoji: "📖",
+                question: "請問桌上的「書」，阿美語怎麼說？",
+                options: ["sapad", "codad", "nanom"],
+                correct: "codad",
+                hint1: "sapad 是桌子，nanom 是水，剩下那個就是書喔！",
+                hint2: "拼寫開頭是 c，讀音類似『奏達』(codad)。"
+            },
+            {
+                id: 2,
+                sceneTitle: "場景三：數數看有幾隻小動物",
+                sceneDesc: "草地上有 3 隻可愛的小狗正在玩耍。",
+                emoji: "🐕🐕🐕",
+                question: "請問數字「三」，阿美語怎麼說？",
+                options: ["cecay", "tosa^", "tolo^"],
+                correct: "tolo^",
+                hint1: "依序數數看：cecay (一)、tosa^ (二)、……",
+                hint2: "拼寫有兩個 o，結尾有喉塞音符號 ^ (tolo^)。"
+            }
+        ];
+
+        function renderStage1(container) {
+            const allSolved = gameState.stage1Solved.every(Boolean);
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-amber-100 pb-3">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-red-100 text-red-800 text-sm font-bold mb-1">關卡 1：情境辨識</span>
+                            <h2 class="text-2xl font-black text-gray-900">眼明手快！找出正確的阿美語單字</h2>
+                            <p class="text-base text-gray-600">請完成下方 3 題情境單選題，全部答對即可獲得徽章並解鎖第 2 關。</p>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-xl bg-amber-100 font-bold text-amber-900">
+                            已完成：${gameState.stage1Solved.filter(Boolean).length} / 3 題
+                        </span>
+                    </div>
+
+                    <div class="space-y-6">
+                        ${S1_QUESTIONS.map((q, idx) => {
+                            const solved = gameState.stage1Solved[idx];
+                            return `
+                                <div class="p-5 rounded-2xl border-2 ${solved ? 'border-green-600 bg-green-50/40' : 'border-amber-200 bg-amber-50/30'}">
+                                    <div class="flex flex-wrap items-center gap-3 mb-3">
+                                        <div class="text-4xl bg-white p-3 rounded-2xl border border-amber-200 shadow-sm">${q.emoji}</div>
+                                        <div>
+                                            <div class="text-sm font-bold text-sky-800">${q.sceneTitle}</div>
+                                            <div class="text-base text-gray-700">${q.sceneDesc}</div>
+                                        </div>
+                                    </div>
+                                    <p class="text-lg font-black text-gray-900 mb-3">Q${idx + 1}. ${q.question}</p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                        ${q.options.map(opt => `
+                                            <button type="button" onclick="checkStage1(${idx}, '${opt}')"
+                                                class="a11y-btn rounded-xl bg-white hover:bg-sky-50 border-2 border-gray-300 hover:border-sky-600 font-bold text-lg text-gray-900 shadow-sm">
+                                                ${opt}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                    <div id="s1-fb-${idx}" class="${solved ? 'feedback-correct' : 'hidden'} mt-3 p-3 rounded-xl font-bold text-base">
+                                        ${solved ? '✔ 回答正確！你已經掌握這個單字了！' : ''}
+                                    </div>
+                                    ${renderHintBox(`s1-q${idx}`, q.hint1, q.hint2)}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    ${allSolved ? `
+                        <div class="p-5 rounded-2xl feedback-correct flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div>
+                                <p class="text-xl font-black">✔ 恭喜通過關卡 1！獲得「👁️ 眼明手快」徽章！</p>
+                                <p class="text-base">第 2 關「概念分類」已經解鎖囉。</p>
+                            </div>
+                            <button type="button" onclick="renderStage(2)" class="a11y-btn rounded-xl bg-green-700 hover:bg-green-800 text-white font-black text-lg shadow-lg">
+                                前往關卡 2 ➔
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function checkStage1(idx, selected) {
+            const q = S1_QUESTIONS[idx];
+            if (selected === q.correct) {
+                gameState.stage1Solved[idx] = true;
+                saveState();
+                showFeedback(`s1-fb-${idx}`, true, `「${q.correct}」就是正確答案！`);
+                speakAmis(q.correct);
+                if (gameState.stage1Solved.every(Boolean)) {
+                    completeStage(1);
+                    setTimeout(() => renderStage(1), 600);
+                } else {
+                    renderStage(1);
+                }
+            } else {
+                showFeedback(`s1-fb-${idx}`, false, `「${selected}」不是喔，可以看看提示或右上角的複習抽屜。`);
+            }
+        }
+
+        // ============================================================
+        // 6. 關卡 2：概念理解 (拖曳/點選卡片至「親屬」與「動物」籃子)
+        // ============================================================
+        const S2_CARDS = [
+            { id: "mama", amis: "mama^", zh: "爸爸", emoji: "👨", cat: "kinship" },
+            { id: "ina", amis: "ina^", zh: "媽媽", emoji: "👩", cat: "kinship" },
+            { id: "akong", amis: "akong", zh: "祖父", emoji: "👴", cat: "kinship" },
+            { id: "waco", amis: "waco^", zh: "狗", emoji: "🐕", cat: "animal" },
+            { id: "fafoy", amis: "fafoy", zh: "豬", emoji: "🐖", cat: "animal" },
+            { id: "foting", amis: "foting", zh: "魚", emoji: "🐟", cat: "animal" }
+        ];
+        let s2Placements = {}; // cardId -> "kinship" | "animal"
+        let s2SelectedCard = null; // 支援觸控與鍵盤無障礙點選放置
+
+        function renderStage2(container) {
+            const remaining = S2_CARDS.filter(c => !s2Placements[c.id]);
+            const inKinship = S2_CARDS.filter(c => s2Placements[c.id] === 'kinship');
+            const inAnimal = S2_CARDS.filter(c => s2Placements[c.id] === 'animal');
+            const allDone = gameState.stage2Done || (inKinship.length + inAnimal.length === S2_CARDS.length);
+
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="border-b-2 border-amber-100 pb-3">
+                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-sm font-bold mb-1">關卡 2：概念理解</span>
+                        <h2 class="text-2xl font-black text-gray-900">部落分類大考驗：親屬 vs 動物</h2>
+                        <p class="text-base text-gray-600">請將單字卡片<strong>拖曳</strong>到正確的籃子，或<strong>先點選卡片、再點選籃子</strong>也能放置喔！</p>
+                    </div>
+
+                    <!-- 待分類卡片區 -->
+                    <div class="p-4 rounded-2xl bg-amber-50 border-2 border-dashed border-amber-400">
+                        <div class="text-sm font-bold text-amber-900 mb-3">待分類的單字卡片：</div>
+                        <div class="flex flex-wrap gap-3 min-h-[60px]">
+                            ${remaining.length === 0 ? `<p class="text-green-800 font-bold">✔ 所有卡片都已經放入籃子囉！</p>` : 
+                                remaining.map(c => `
+                                    <div draggable="true"
+                                        ondragstart="s2DragStart(event, '${c.id}')"
+                                        onclick="s2SelectCard('${c.id}')"
+                                        class="drag-card rounded-xl bg-white border-2 ${s2SelectedCard === c.id ? 'border-sky-700 bg-sky-50 ring-2 ring-sky-300' : 'border-gray-300'} shadow font-bold text-lg flex items-center gap-2">
+                                        <span>${c.emoji}</span>
+                                        <span>${c.amis}</span>
+                                    </div>
+                                `).join('')
+                            }
+                        </div>
+                    </div>
+
+                    <!-- 兩個分類籃子 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- 親屬籃子 -->
+                        <div id="basket-kinship"
+                            ondragover="s2AllowDrop(event, 'basket-kinship')"
+                            ondragleave="s2LeaveDrop('basket-kinship')"
+                            ondrop="s2Drop(event, 'kinship')"
+                            onclick="s2ClickBasket('kinship')"
+                            class="p-5 rounded-2xl border-4 border-rose-300 bg-rose-50 min-h-[160px] transition-all cursor-pointer">
+                            <h3 class="text-xl font-black text-rose-800 mb-3 flex items-center gap-2">
+                                🧺 親屬籃子 (O laloma'an)
+                            </h3>
+                            <div class="flex flex-wrap gap-2">
+                                ${inKinship.map(c => `
+                                    <span class="px-3 py-2 rounded-xl bg-white border-2 border-green-600 font-bold text-green-900 flex items-center gap-1">
+                                        ✔ ${c.emoji} ${c.amis} (${c.zh})
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- 動物籃子 -->
+                        <div id="basket-animal"
+                            ondragover="s2AllowDrop(event, 'basket-animal')"
+                            ondragleave="s2LeaveDrop('basket-animal')"
+                            ondrop="s2Drop(event, 'animal')"
+                            onclick="s2ClickBasket('animal')"
+                            class="p-5 rounded-2xl border-4 border-emerald-300 bg-emerald-50 min-h-[160px] transition-all cursor-pointer">
+                            <h3 class="text-xl font-black text-emerald-800 mb-3 flex items-center gap-2">
+                                🧺 動物籃子 (O 'a'adopen)
+                            </h3>
+                            <div class="flex flex-wrap gap-2">
+                                ${inAnimal.map(c => `
+                                    <span class="px-3 py-2 rounded-xl bg-white border-2 border-green-600 font-bold text-green-900 flex items-center gap-1">
+                                        ✔ ${c.emoji} ${c.amis} (${c.zh})
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="s2-fb" class="${gameState.stage2Done ? 'feedback-correct' : 'hidden'} p-3 rounded-xl font-bold text-base">
+                        ${gameState.stage2Done ? '✔ 回答正確！你已經完成所有分類！' : ''}
+                    </div>
+
+                    ${renderHintBox('s2',
+                        '爸爸、媽媽、祖父都屬於家人「親屬」喔！',
+                        'mama^、ina^、akong 放親屬籃子；waco^ (狗)、fafoy (豬)、foting (魚) 放動物籃子。'
+                    )}
+
+                    ${gameState.stage2Done ? `
+                        <div class="p-5 rounded-2xl feedback-correct flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div>
+                                <p class="text-xl font-black">✔ 恭喜通過關卡 2！獲得「🧺 分類達人」徽章！</p>
+                                <p class="text-base">第 3 關「拼字重組」已經解鎖囉。</p>
+                            </div>
+                            <button type="button" onclick="renderStage(3)" class="a11y-btn rounded-xl bg-green-700 hover:bg-green-800 text-white font-black text-lg shadow-lg">
+                                前往關卡 3 ➔
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function s2DragStart(e, cardId) {
+            e.dataTransfer.setData('text/plain', cardId);
+            s2SelectedCard = cardId;
+        }
+        function s2AllowDrop(e, id) {
+            e.preventDefault();
+            document.getElementById(id).classList.add('drop-zone-active');
+        }
+        function s2LeaveDrop(id) {
+            document.getElementById(id).classList.remove('drop-zone-active');
+        }
+        function s2Drop(e, basketCat) {
+            e.preventDefault();
+            s2LeaveDrop('basket-' + basketCat);
+            const cardId = e.dataTransfer.getData('text/plain') || s2SelectedCard;
+            s2PlaceCard(cardId, basketCat);
+        }
+        function s2SelectCard(cardId) {
+            s2SelectedCard = (s2SelectedCard === cardId) ? null : cardId;
+            renderStage(2);
+        }
+        function s2ClickBasket(basketCat) {
+            if (s2SelectedCard) {
+                s2PlaceCard(s2SelectedCard, basketCat);
+            }
+        }
+        function s2PlaceCard(cardId, basketCat) {
+            const card = S2_CARDS.find(c => c.id === cardId);
+            if (!card) return;
+            if (card.cat === basketCat) {
+                s2Placements[cardId] = basketCat;
+                s2SelectedCard = null;
+                speakAmis(card.amis);
+                if (Object.keys(s2Placements).length === S2_CARDS.length) {
+                    gameState.stage2Done = true;
+                    completeStage(2);
+                }
+                renderStage(2);
+                showFeedback('s2-fb', true, `太棒了！${card.amis} (${card.zh}) 放對籃子囉！`);
+            } else {
+                showFeedback('s2-fb', false, `${card.amis} (${card.zh}) 不是這個分類喔，再想想看！`);
+            }
+        }
+
+        // ============================================================
+        // 7. 關卡 3：操作程序 (聽語音重組字母拼寫)
+        // ============================================================
+        const S3_WORDS = [
+            { amis: "mata^", zh: "眼睛", emoji: "👀", letters: ["m", "a", "t", "a^"] },
+            { amis: "kamay", zh: "手", emoji: "✋", letters: ["k", "a", "m", "a", "y"] }
+        ];
+        let s3Index = 0;
+        let s3Picked = [];
+
+        function renderStage3(container) {
+            const word = S3_WORDS[s3Index];
+            // 固定洗牌顯示 (避免每次點擊跳動太亂，用簡單反向交錯)
+            const pool = [...word.letters].reverse();
+            const currentBuilt = s3Picked.map(i => pool[i]).join('');
+
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="border-b-2 border-amber-100 pb-3">
+                        <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-sm font-bold mb-1">關卡 3：操作程序</span>
+                        <h2 class="text-2xl font-black text-gray-900">聽語音！重組阿美語字母拼寫</h2>
+                        <p class="text-base text-gray-600">先點「🔊 聽語音」，再依序點擊下方的字母方塊拼出正確單字。</p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-sky-50 border-2 border-sky-200 text-center space-y-4">
+                        <div class="text-sm font-bold text-sky-800">第 ${s3Index + 1} / ${S3_WORDS.length} 題</div>
+                        <div class="text-6xl">${word.emoji}</div>
+                        <div class="text-xl font-black text-gray-900">中文意思：${word.zh}</div>
+                        <button type="button" onclick="speakAmis('${word.amis}')" class="a11y-btn rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-lg shadow gap-2">
+                            <span>🔊</span> 聽語音提示
+                        </button>
+
+                        <!-- 拼字顯示區 -->
+                        <div class="max-w-md mx-auto p-4 rounded-2xl bg-white border-4 border-amber-400 min-h-[72px] flex items-center justify-center gap-2">
+                            ${s3Picked.length === 0 ? `<span class="text-gray-400 font-medium">請點擊下方字母開始拼寫...</span>` : 
+                                s3Picked.map((poolIdx, pos) => `
+                                    <button type="button" onclick="s3RemoveLetter(${pos})" class="a11y-btn rounded-xl bg-amber-200 border-2 border-amber-600 font-black text-2xl text-amber-950">
+                                        ${pool[poolIdx]}
+                                    </button>
+                                `).join('')
+                            }
+                        </div>
+
+                        <!-- 字母選擇池 -->
+                        <div class="flex flex-wrap justify-center gap-3 pt-2">
+                            ${pool.map((ch, i) => {
+                                const used = s3Picked.includes(i);
+                                return `
+                                    <button type="button" ${used ? 'disabled' : `onclick="s3PickLetter(${i})"`}
+                                        class="a11y-btn rounded-xl font-black text-2xl border-2 shadow-sm min-w-[60px] ${used ? 'bg-gray-200 text-gray-400 border-gray-300 cursor-not-allowed' : 'bg-white hover:bg-amber-50 text-gray-900 border-sky-600'}">
+                                        ${ch}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <div class="flex flex-wrap justify-center gap-3 pt-3">
+                            <button type="button" onclick="s3Clear()" class="a11y-btn rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold">
+                                🧹 清除重拼
+                            </button>
+                            <button type="button" onclick="s3Check()" class="a11y-btn rounded-xl bg-green-700 hover:bg-green-800 text-white font-black text-lg shadow">
+                                ✔ 送出拼寫檢查
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="s3-fb" class="${gameState.stage3Done ? 'feedback-correct' : 'hidden'} p-3 rounded-xl font-bold text-base">
+                        ${gameState.stage3Done ? '✔ 回答正確！你已經完成拼字任務！' : ''}
+                    </div>
+
+                    ${renderHintBox('s3',
+                        `「${word.zh}」的開頭字母是 ${word.letters[0]}。`,
+                        `正確順序是：${word.letters.join(' - ')} → ${word.amis}`
+                    )}
+
+                    ${gameState.stage3Done ? `
+                        <div class="p-5 rounded-2xl feedback-correct flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div>
+                                <p class="text-xl font-black">✔ 恭喜通過關卡 3！獲得「🔤 拼字勇士」徽章！</p>
+                                <p class="text-base">第 4 關「判讀應用」已經解鎖囉。</p>
+                            </div>
+                            <button type="button" onclick="renderStage(4)" class="a11y-btn rounded-xl bg-green-700 hover:bg-green-800 text-white font-black text-lg shadow-lg">
+                                前往關卡 4 ➔
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function s3PickLetter(i) {
+            if (!s3Picked.includes(i)) {
+                s3Picked.push(i);
+                renderStage(3);
+            }
+        }
+        function s3RemoveLetter(pos) {
+            s3Picked.splice(pos, 1);
+            renderStage(3);
+        }
+        function s3Clear() {
+            s3Picked = [];
+            renderStage(3);
+        }
+        function s3Check() {
+            const word = S3_WORDS[s3Index];
+            const pool = [...word.letters].reverse();
+            const built = s3Picked.map(i => pool[i]).join('');
+            if (built === word.amis) {
+                speakAmis(word.amis);
+                if (s3Index < S3_WORDS.length - 1) {
+                    s3Index++;
+                    s3Picked = [];
+                    renderStage(3);
+                    showFeedback('s3-fb', true, `拼對了「${word.amis}」！繼續下一題「${S3_WORDS[s3Index].zh}」！`);
+                } else {
+                    gameState.stage3Done = true;
+                    completeStage(3);
+                    renderStage(3);
+                    showFeedback('s3-fb', true, `全部拼字挑戰成功！`);
+                }
+            } else {
+                showFeedback('s3-fb', false, `你拼的是「${built || '空白'}」，請再聽一次語音或看看提示喔！`);
+            }
+        }
+
+        // ============================================================
+        // 8. 關卡 4：判讀應用 (選 hemay 飯 + 勾選策略理由)
+        // ============================================================
+        function renderStage4(container) {
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="border-b-2 border-amber-100 pb-3">
+                        <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-sm font-bold mb-1">關卡 4：判讀應用</span>
+                        <h2 class="text-2xl font-black text-gray-900">部落午餐時間：請做出正確選擇與理由</h2>
+                        <p class="text-base text-gray-600">情境：經過一早上的部落巡禮，大家肚子都餓了！阿姨端出熱騰騰的白米飯。</p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-amber-50 border-2 border-amber-200 space-y-5">
+                        <div class="flex items-center gap-4">
+                            <span class="text-5xl">🍚</span>
+                            <p class="text-lg font-black text-gray-900">步驟一：請問「飯」的秀姑巒阿美語是哪一個？</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="a11y-btn rounded-xl bg-white border-2 border-gray-300 cursor-pointer gap-2 justify-start font-bold text-lg">
+                                <input type="radio" name="s4-food" value="nanom" class="w-5 h-5"> nanom (水)
+                            </label>
+                            <label class="a11y-btn rounded-xl bg-white border-2 border-gray-300 cursor-pointer gap-2 justify-start font-bold text-lg">
+                                <input type="radio" name="s4-food" value="hemay" class="w-5 h-5"> hemay (飯)
+                            </label>
+                            <label class="a11y-btn rounded-xl bg-white border-2 border-gray-300 cursor-pointer gap-2 justify-start font-bold text-lg">
+                                <input type="radio" name="s4-food" value="sapad" class="w-5 h-5"> sapad (桌子)
+                            </label>
+                        </div>
+
+                        <div class="pt-3 border-t border-amber-200 space-y-3">
+                            <p class="text-lg font-black text-gray-900">步驟二：請勾選你的「判斷策略與理由」 (可複選，至少勾選 1 項正確策略)：</p>
+                            <label class="a11y-btn rounded-xl bg-white border-2 border-gray-300 cursor-pointer gap-3 justify-start text-base w-full">
+                                <input type="checkbox" id="s4-r1" class="w-5 h-5">
+                                我知道 nanom 是口渴喝的水，sapad 是放東西的桌子，所以排除它們。
+                            </label>
+                            <label class="a11y-btn rounded-xl bg-white border-2 border-gray-300 cursor-pointer gap-3 justify-start text-base w-full">
+                                <input type="checkbox" id="s4-r2" class="w-5 h-5">
+                                我有參考右上角「族語複習抽屜」的食物類單字 hemay。
+                            </label>
+                            <label class="a11y-btn rounded-xl bg-white border-2 border-gray-300 cursor-pointer gap-3 justify-start text-base w-full">
+                                <input type="checkbox" id="s4-r3" class="w-5 h-5">
+                                我是隨便亂猜的。
+                            </label>
+                        </div>
+
+                        <button type="button" onclick="checkStage4()" class="a11y-btn rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-lg shadow w-full sm:w-auto">
+                            ✔ 確認答案與策略
+                        </button>
+                    </div>
+
+                    <div id="s4-fb" class="${gameState.stage4Done ? 'feedback-correct' : 'hidden'} p-3 rounded-xl font-bold text-base">
+                        ${gameState.stage4Done ? '✔ 回答正確！你是一位會思考的小勇士！' : ''}
+                    </div>
+
+                    ${renderHintBox('s4',
+                        '「飯」是可以填飽肚子的食物，不是桌子也不是水喔！',
+                        '單字請選 hemay，並且勾選「排除法」或「查閱複習抽屜」的策略理由。'
+                    )}
+
+                    ${gameState.stage4Done ? `
+                        <div class="p-5 rounded-2xl feedback-correct flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div>
+                                <p class="text-xl font-black">✔ 恭喜通過關卡 4！獲得「🍚 部落智者」徽章！</p>
+                                <p class="text-base">最終關卡 5「綜合任務」已經解鎖囉！</p>
+                            </div>
+                            <button type="button" onclick="renderStage(5)" class="a11y-btn rounded-xl bg-green-700 hover:bg-green-800 text-white font-black text-lg shadow-lg">
+                                前往關卡 5 ➔
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function checkStage4() {
+            const food = document.querySelector('input[name="s4-food"]:checked');
+            const r1 = document.getElementById('s4-r1').checked;
+            const r2 = document.getElementById('s4-r2').checked;
+            const r3 = document.getElementById('s4-r3').checked;
+
+            if (!food) {
+                showFeedback('s4-fb', false, '請先選擇步驟一的阿美語單字喔！');
+                return;
+            }
+            if (food.value !== 'hemay') {
+                showFeedback('s4-fb', false, `你選的是 ${food.value}，不是「飯」的阿美語喔！`);
+                return;
+            }
+            if ((!r1 && !r2) || r3) {
+                showFeedback('s4-fb', false, '請勾選正確的學習策略理由（不要選隨便亂猜喔！）。');
+                return;
+            }
+            speakAmis('hemay');
+            gameState.stage4Done = true;
+            completeStage(4);
+            renderStage(4);
+            showFeedback('s4-fb', true, '你答對 hemay (飯) 並說出了很棒的學習策略！');
+        }
+
+        // ============================================================
+        // 9. 關卡 5：綜合任務 (部落慶典表單 -> 生成無個資通關證書)
+        // ============================================================
+        function renderStage5(container) {
+            const today = new Date();
+            const dateStr = `${today.getFullYear()} 年 ${today.getMonth() + 1} 月 ${today.getDate()} 日`;
+
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="border-b-2 border-amber-100 pb-3">
+                        <span class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-sm font-bold mb-1">關卡 5：綜合任務</span>
+                        <h2 class="text-2xl font-black text-gray-900">部落慶典總挑戰！領取小勇士證書</h2>
+                        <p class="text-base text-gray-600">請完成最後 3 道慶典準備任務（全站免填個資，保護你的隱私）。</p>
+                    </div>
+
+                    ${!gameState.stage5Done ? `
+                        <div class="p-6 rounded-2xl bg-purple-50 border-2 border-purple-200 space-y-5">
+                            <div>
+                                <label class="block text-lg font-black text-gray-900 mb-2" for="s5-q1">1. 慶典要邀請「老師」和「學生」一起參加，哪一組拼寫正確？</label>
+                                <select id="s5-q1" class="w-full p-3 rounded-xl border-2 border-gray-300 text-base font-bold bg-white min-h-[48px]">
+                                    <option value="">-- 請選擇答案 --</option>
+                                    <option value="correct">singsi^ (老師) 與 sito^ (學生)</option>
+                                    <option value="wrong1">ama: (老師) 與 akong (學生)</option>
+                                    <option value="wrong2">kamay (老師) 與 mata^ (學生)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-lg font-black text-gray-900 mb-2" for="s5-q2">2. 慶典桌上有「五」杯「水」，阿美語怎麼表達？</label>
+                                <select id="s5-q2" class="w-full p-3 rounded-xl border-2 border-gray-300 text-base font-bold bg-white min-h-[48px]">
+                                    <option value="">-- 請選擇答案 --</option>
+                                    <option value="wrong1">sepat (四) / hemay (飯)</option>
+                                    <option value="correct">lima^ (五) / nanom (水)</option>
+                                    <option value="wrong2">tosa^ (二) / codad (書)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-lg font-black text-gray-900 mb-2" for="s5-q3">3. 慶典結束後，請給自己今天的冒險一個稱號 (無須真實姓名)：</label>
+                                <select id="s5-q3" class="w-full p-3 rounded-xl border-2 border-gray-300 text-base font-bold bg-white min-h-[48px]">
+                                    <option value="部落語音小太陽">☀️ 部落語音小太陽</option>
+                                    <option value="海岸山脈小勇士">⛰️ 海岸山脈小勇士</option>
+                                    <option value="秀姑巒溪小智者">🌊 秀姑巒溪小智者</option>
+                                </select>
+                            </div>
+
+                            <button type="button" onclick="checkStage5()" class="a11y-btn rounded-xl bg-red-700 hover:bg-red-800 text-white font-black text-lg shadow-lg w-full sm:w-auto">
+                                🏆 完成任務，領取通關證書！
+                            </button>
+                        </div>
+
+                        <div id="s5-fb" class="hidden p-3 rounded-xl font-bold text-base"></div>
+                        ${renderHintBox('s5',
+                            '老師是 singsi^、學生是 sito^；數字五是 lima^、水是 nanom。',
+                            '第一題選「singsi^ (老師) 與 sito^ (學生)」，第二題選「lima^ (五) / nanom (水)」。'
+                        )}
+                    ` : `
+                        <!-- 榮譽通關證書 (無任何個資欄位) -->
+                        <div id="certificate-card" class="p-8 rounded-3xl bg-gradient-to-br from-amber-50 via-white to-red-50 border-8 border-double border-red-700 shadow-2xl text-center space-y-5">
+                            <div class="tribal-border rounded-full"></div>
+                            <div class="text-6xl">🏆</div>
+                            <h3 class="text-3xl sm:text-4xl font-black text-red-800 tracking-wide">榮譽通關證書</h3>
+                            <p class="text-lg font-bold text-amber-800">秀姑巒阿美語單字小勇士：部落冒險大挑戰</p>
+                            <div class="py-4 px-6 bg-white/80 rounded-2xl border-2 border-amber-300 inline-block">
+                                <p class="text-base text-gray-700">茲證明 部落小勇士 已成功通過五大關卡</p>
+                                <p class="text-2xl font-black text-green-800 mt-1">集滿 5 枚成就徽章 (100% 完成)</p>
+                            </div>
+                            <div class="flex justify-center gap-3 text-3xl">
+                                <span>👁️</span><span>🧺</span><span>🔤</span><span>🍚</span><span>🏆</span>
+                            </div>
+                            <p class="text-sm font-medium text-gray-600">核發日期：${dateStr}</p>
+                            <div class="pt-3 flex flex-wrap justify-center gap-3 print:hidden">
+                                <button type="button" onclick="window.print()" class="a11y-btn rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold">
+                                    🖨️ 列印證書
+                                </button>
+                                <button type="button" onclick="renderStage(1)" class="a11y-btn rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold">
+                                    🔄 回顧各關卡
+                                </button>
+                            </div>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function checkStage5() {
+            const q1 = document.getElementById('s5-q1').value;
+            const q2 = document.getElementById('s5-q2').value;
+            if (q1 === 'correct' && q2 === 'correct') {
+                gameState.stage5Done = true;
+                completeStage(5);
+                playTone('correct');
+                renderStage(5);
+            } else {
+                showFeedback('s5-fb', false, '還有題目答錯或未選擇喔！可以打開提示或右上角複習抽屜確認。');
+            }
+        }
+
+        // ============================================================
+        // 10. 關卡切換控制器與族語複習抽屜渲染
+        // ============================================================
+        function renderStage(stageNum) {
+            gameState.currentStage = stageNum;
+            saveState();
+            renderStageNav();
+            const container = document.getElementById('stage-container');
+            switch (stageNum) {
+                case 1: renderStage1(container); break;
+                case 2: renderStage2(container); break;
+                case 3: renderStage3(container); break;
+                case 4: renderStage4(container); break;
+                case 5: renderStage5(container); break;
+                default: renderStage1(container);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleDrawer(open) {
+            const drawer = document.getElementById('review-drawer');
+            const backdrop = document.getElementById('drawer-backdrop');
+            if (open) {
+                backdrop.classList.remove('hidden');
+                setTimeout(() => backdrop.classList.remove('opacity-0'), 10);
+                drawer.classList.remove('drawer-closed');
+                drawer.classList.add('drawer-open');
+            } else {
+                drawer.classList.remove('drawer-open');
+                drawer.classList.add('drawer-closed');
+                backdrop.classList.add('opacity-0');
+                setTimeout(() => backdrop.classList.add('hidden'), 300);
+            }
+        }
+
+        function renderReviewDrawer() {
+            const list = document.getElementById('drawer-vocab-list');
+            list.innerHTML = VOCAB_CATEGORIES.map(cat => `
+                <div class="space-y-2">
+                    <h3 class="text-lg font-black text-sky-900 border-b-2 border-sky-200 pb-1">${cat.title}</h3>
+                    <div class="grid grid-cols-1 gap-2">
+                        ${cat.words.map(w => `
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-2xl">${w.emoji}</span>
+                                    <div>
+                                        <div class="text-lg font-black text-gray-900">${w.amis}</div>
+                                        <div class="text-sm font-medium text-gray-600">${w.zh}</div>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="speakAmis('${w.amis}')" 
+                                    class="a11y-btn rounded-xl bg-white hover:bg-sky-100 border border-sky-400 text-sky-800 font-bold text-sm"
+                                    aria-label="播放 ${w.amis} 發音">
+                                    🔊 念
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ============================================================
+        // 11. 初始化啟動
+        // ============================================================
+        window.onload = function() {
+            renderReviewDrawer();
+            updateHeaderUI();
+            renderStageNav();
+            renderStage(gameState.currentStage || 1);
+        };
+    </script>
+</body>
+</html>
